@@ -353,6 +353,7 @@ export type StaticLoggerTag =
   | 'ap-cleaner'
   | 'ap'
   | 'api'
+  | 'audio-cache'
   | 'automatic-tags'
   | 'avatar-image'
   | 'blacklist'
