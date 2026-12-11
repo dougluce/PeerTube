@@ -171,7 +171,7 @@ overrides:
   uuid@<11.1.1: ^11.1.1
   '@maildev/mcp>zod': ^4.6.7
 
-pnpmfileChecksum: sha256-osQn6kwfU8SHS6hhVRM0jJH4yKl77HXk+6WPln6ubzI=
+pnpmfileChecksum: sha256-qHdTv9SKPoLfn4XpxQh/6dxewDupMmUPkfs3VTtfmec=
 
 patchedDependencies:
   node-media-server: 44332d754691bc46768006541f90c923cd34ddf847c6f7ed2736890ae3ab4e0a
