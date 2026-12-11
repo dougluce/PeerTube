@@ -10,7 +10,7 @@ import {
 import { isArray, isUUIDValid } from '@server/helpers/custom-validators/misc.js'
 import { CONSTRAINTS_FIELDS, RUNNER_JOB_STATES } from '@server/initializers/constants.js'
 import { MRunnerJob, MRunnerJobRunner, MRunnerJobRunnerParent } from '@server/types/models/runners/index.js'
-import { literal, Op, Transaction } from 'sequelize'
+import { literal, Op, Transaction, WhereOptions } from 'sequelize'
 import {
   AllowNull,
   BelongsTo,
@@ -210,21 +210,24 @@ export class RunnerJobModel extends SequelizeModel<RunnerJobModel> {
 
   static listStalledJobs (options: {
     staleTimeMS: number
-    types: RunnerJobType[]
+    types?: RunnerJobType[] // default all types
+    state?: RunnerJobStateType // default PROCESSING
   }) {
+    const { types, state = RunnerJobState.PROCESSING } = options
     const before = new Date(Date.now() - options.staleTimeMS)
 
-    return RunnerJobModel.findAll<MRunnerJob>({
-      where: {
-        type: {
-          [Op.in]: options.types
-        },
-        state: RunnerJobState.PROCESSING,
-        updatedAt: {
-          [Op.lt]: before
-        }
+    const where: WhereOptions = {
+      state,
+      updatedAt: {
+        [Op.lt]: before
       }
-    })
+    }
+
+    if (types) {
+      Object.assign(where, { type: { [Op.in]: types } })
+    }
+
+    return RunnerJobModel.findAll<MRunnerJob>({ where })
   }
 
   static listChildrenOf (job: MRunnerJob, transaction?: Transaction) {

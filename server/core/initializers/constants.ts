@@ -336,7 +336,9 @@ export const VIDEO_IMPORT_TIMEOUT = Math.floor(JOB_TTL['video-import'] * 0.9)
 
 export const RUNNER_JOBS = {
   MAX_FAILURES: 5,
-  LAST_CONTACT_UPDATE_INTERVAL: 30000
+  LAST_CONTACT_UPDATE_INTERVAL: 30000,
+  // A job still completing after that is considered lost and is errored
+  STALLED_COMPLETING_JOB_MS: 1000 * 3600 * 6 // 6 hours
 }
 
 // ---------------------------------------------------------------------------
