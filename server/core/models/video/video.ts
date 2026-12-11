@@ -28,6 +28,7 @@ import { getPrivaciesForFederation } from '@server/helpers/video.js'
 import { isPrivacyForFederation } from '@server/lib/activitypub/videos/federate.js'
 import { InternalEventEmitter } from '@server/lib/internal-event-emitter.js'
 import { LiveManager } from '@server/lib/live/live-manager.js'
+import { removeRunnerAudioFile, removeRunnerAudioFiles } from '@server/lib/runners/runner-audio-cache.js'
 import {
   removeHLSFileObjectStorageByFilename,
   removeHLSObjectStorage,
@@ -892,6 +893,9 @@ export class VideoModel extends SequelizeModel<VideoModel> {
       instance.VideoFiles.forEach(file => {
         tasks.push(instance.removeWebVideoFile(file))
       })
+
+      // Remove runner audio-only copies
+      tasks.push(removeRunnerAudioFiles(instance.uuid))
 
       // Remove playlists file
       if (!Array.isArray(instance.VideoStreamingPlaylists)) {
@@ -2205,7 +2209,8 @@ export class VideoModel extends SequelizeModel<VideoModel> {
 
     const promises: Promise<any>[] = [
       remove(filePath),
-      videoFile.removeTorrent()
+      videoFile.removeTorrent(),
+      removeRunnerAudioFile(this.uuid, videoFile.filename)
     ]
 
     if (videoFile.storage === FileStorage.OBJECT_STORAGE) {

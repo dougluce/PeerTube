@@ -531,6 +531,10 @@ const CONFIG = {
       VOD: parseDurationToMs(config.get<string>('remote_runners.stalled_jobs.vod')),
       STUDIO: parseDurationToMs(config.get<string>('remote_runners.stalled_jobs.studio')),
       TRANSCRIPTION: parseDurationToMs(config.get<string>('remote_runners.stalled_jobs.transcription'))
+    },
+    AUDIO_EXTRACTION: {
+      ENABLED: config.get<boolean>('remote_runners.audio_extraction.enabled'),
+      WAIT_BEFORE_FALLBACK_MS: parseDurationToMs(config.get<string>('remote_runners.audio_extraction.wait_before_fallback'))
     }
   },
   THUMBNAILS: {

@@ -1,6 +1,7 @@
 import { FileStorage, RunnerJobState, VideoFileStream } from '@peertube/peertube-models'
 import { logger, loggerTagsFactory } from '@server/helpers/logger.js'
 import { proxifyHLS, proxifyWebVideoFile } from '@server/lib/object-storage/index.js'
+import { getRunnerAudioFile } from '@server/lib/runners/runner-audio-cache.js'
 import { VideoPathManager } from '@server/lib/video-path-manager.js'
 import { getStudioTaskFilePath } from '@server/lib/video-studio.js'
 import { apiRateLimiter, asyncMiddleware } from '@server/middlewares/index.js'
@@ -70,9 +71,18 @@ async function getMaxQualityAudioFile (req: express.Request, res: express.Respon
     lTags(runner.name, runnerJob.id, runnerJob.type)
   )
 
-  const file = video.getMaxQualityFile(VideoFileStream.AUDIO) || video.getMaxQualityFile(VideoFileStream.VIDEO)
+  // getMaxQualityFile(AUDIO) also matches video files that contain an audio track, so use the model helper that only returns a real separated audio file
+  const { videoFile, separatedAudioFile } = video.getMaxQualityAudioAndVideoFiles()
+  if (separatedAudioFile) return serveVideoFile({ video, file: separatedAudioFile, req, res })
 
-  return serveVideoFile({ video, file, req, res })
+  // Only a file with both streams needs extraction: an audio-only file is already what the runner wants
+  if (videoFile?.hasAudio() && videoFile.hasVideo()) {
+    // Audio-only copy extracted in background; falls back to the full video if it is not ready in time
+    const audioPath = await getRunnerAudioFile(video, videoFile)
+    if (audioPath) return res.sendFile(audioPath)
+  }
+
+  return serveVideoFile({ video, file: videoFile, req, res })
 }
 
 async function getMaxQualityVideoFile (req: express.Request, res: express.Response) {
