@@ -8542,6 +8542,8 @@ paths:
       responses:
         '204':
           description: successful operation
+        '404':
+          description: 'the registration token is not found.'
 
   /api/v1/runners/registration-tokens:
     get:
@@ -8609,6 +8611,10 @@ paths:
                     description: Runner id
                   runnerToken:
                     type: string
+        '400':
+          description: 'the runner name already exists on this instance.'
+        '404':
+          description: 'the registration token is invalid.'
 
   /api/v1/runners/unregister:
     post:
@@ -8630,6 +8636,8 @@ paths:
       responses:
         '204':
           description: successful operation
+        '404':
+          description: 'the runner token is unknown.'
 
   /api/v1/runners/{runnerId}:
     delete:
@@ -8655,6 +8663,8 @@ paths:
       responses:
         '204':
           description: successful operation
+        '404':
+          description: 'the runner is not found.'
 
   /api/v1/runners:
     get:
@@ -8729,6 +8739,8 @@ paths:
                           $ref: '#/components/schemas/RunnerJobType'
                         payload:
                           $ref: '#/components/schemas/RunnerJobPayload'
+        '404':
+          description: 'the runner token is unknown.'
 
   /api/v1/runners/jobs/{jobUUID}/accept:
     post:
@@ -8764,6 +8776,10 @@ paths:
                         properties:
                           jobToken:
                             type: string
+        '404':
+          description: 'the job or the runner token is unknown.'
+        '409':
+          description: 'the job is not in pending state. The error code is runner_job_not_in_pending_state.'
 
   /api/v1/runners/jobs/{jobUUID}/abort:
     post:
@@ -8794,6 +8810,10 @@ paths:
       responses:
         '204':
           description: successful operation
+        '400':
+          description: 'the job is not in processing state.'
+        '404':
+          description: 'the job is unknown.'
 
   /api/v1/runners/jobs/{jobUUID}/update:
     post:
@@ -8846,6 +8866,12 @@ paths:
       responses:
         '204':
           description: successful operation
+        '400':
+          description: 'the payload is invalid, or the job is not in an allowed state.'
+        '404':
+          description: 'the job is unknown.'
+        '413':
+          description: 'a file is larger than the upload limit.'
 
   /api/v1/runners/jobs/{jobUUID}/error:
     post:
@@ -8876,6 +8902,10 @@ paths:
       responses:
         '204':
           description: successful operation
+        '400':
+          description: 'the job is not in processing state.'
+        '404':
+          description: 'the job is unknown.'
 
   /api/v1/runners/jobs/{jobUUID}/success:
     post:
@@ -8928,6 +8958,14 @@ paths:
       responses:
         '204':
           description: successful operation
+        '400':
+          description: 'the payload is invalid, or the job is not in processing state.'
+        '404':
+          description: 'the job is unknown.'
+        '409':
+          description: 'the job is not in processing state anymore.'
+        '413':
+          description: 'a file is larger than the upload limit.'
 
   /api/v1/runners/jobs/{jobUUID}/files/videos/{videoIdOrUUID}/max-quality/audio:
     post:
@@ -8963,6 +9001,10 @@ paths:
                 format: binary
         '403':
           description: the job is not associated with this video
+        '400':
+          description: 'the job is not in processing state.'
+        '404':
+          description: 'the job or the video is unknown.'
 
   /api/v1/runners/jobs/{jobUUID}/files/videos/{videoIdOrUUID}/max-quality:
     post:
@@ -8998,6 +9040,10 @@ paths:
                 format: binary
         '403':
           description: the job is not associated with this video
+        '400':
+          description: 'the job is not in processing state.'
+        '404':
+          description: 'the job or the video is unknown.'
 
   /api/v1/runners/jobs/{jobUUID}/files/videos/{videoIdOrUUID}/thumbnails/max-quality:
     post:
@@ -9033,6 +9079,10 @@ paths:
                 format: binary
         '403':
           description: the job is not associated with this video
+        '400':
+          description: 'the job is not in processing state.'
+        '404':
+          description: 'the job or the video is unknown.'
 
   /api/v1/runners/jobs/{jobUUID}/files/videos/{videoIdOrUUID}/previews/max-quality:
     post:
@@ -9068,6 +9118,10 @@ paths:
                 format: binary
         '403':
           description: the job is not associated with this video
+        '400':
+          description: 'the job is not in processing state.'
+        '404':
+          description: 'the job or the video is unknown.'
 
   /api/v1/runners/jobs/{jobUUID}/files/videos/{videoIdOrUUID}/studio/task-files/{filename}:
     post:
@@ -9108,9 +9162,11 @@ paths:
                 type: string
                 format: binary
         '400':
-          description: the file is not associated with this edition task
+          description: the file is not associated with this edition task, or the job is not in processing state.
         '403':
           description: the job is not associated with this video
+        '404':
+          description: 'the task file is not found.'
 
   /api/v1/runners/jobs/{jobUUID}/cancel:
     post:
@@ -9126,6 +9182,10 @@ paths:
       responses:
         '204':
           description: successful operation
+        '400':
+          description: 'the job is not in pending, processing, or waiting for parent job state.'
+        '404':
+          description: 'the job is unknown.'
 
   /api/v1/runners/jobs/{jobUUID}:
     delete:
@@ -9142,6 +9202,8 @@ paths:
       responses:
         '204':
           description: successful operation
+        '404':
+          description: 'the job is unknown.'
 
   /api/v1/runners/jobs:
     get:
