@@ -33,7 +33,8 @@ export const acceptRunnerJobValidator = [
   (req: express.Request, res: express.Response, next: express.NextFunction) => {
     if (res.locals.runnerJob.state !== RunnerJobState.PENDING) {
       return res.fail({
-        status: HttpStatusCode.BAD_REQUEST_400,
+        type: ServerErrorCode.RUNNER_JOB_NOT_IN_PENDING_STATE,
+        status: HttpStatusCode.CONFLICT_409,
         message: 'This runner job is not in pending state',
         tags
       })

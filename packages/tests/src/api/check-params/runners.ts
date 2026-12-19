@@ -3,11 +3,13 @@ import {
   HttpStatusCode,
   HttpStatusCodeType,
   isVideoStudioTaskIntro,
+  PeerTubeProblemDocument,
   RunnerJob,
   RunnerJobState,
   RunnerJobStudioTranscodingPayload,
   RunnerJobSuccessPayload,
   RunnerJobUpdatePayload,
+  ServerErrorCode,
   VideoPrivacy,
   VideoStudioTaskIntro
 } from '@peertube/peertube-models'
@@ -684,8 +686,12 @@ describe('Test managing runners', function () {
       })
 
       it('Should fail with a job not in pending state', async function () {
-        await server.runnerJobs.accept({ jobUUID: completedJobUUID, runnerToken, expectedStatus: HttpStatusCode.BAD_REQUEST_400 })
-        await server.runnerJobs.accept({ jobUUID: cancelledJobUUID, runnerToken, expectedStatus: HttpStatusCode.BAD_REQUEST_400 })
+        for (const jobUUID of [ completedJobUUID, cancelledJobUUID ]) {
+          const body = await server.runnerJobs.accept({ jobUUID, runnerToken, expectedStatus: HttpStatusCode.CONFLICT_409 })
+          const error = body as unknown as PeerTubeProblemDocument
+
+          expect(error.code).to.equal(ServerErrorCode.RUNNER_JOB_NOT_IN_PENDING_STATE)
+        }
       })
 
       it('Should fail without a runner token', async function () {
@@ -698,6 +704,19 @@ describe('Test managing runners', function () {
 
       it('Should fail with an unknown runner token', async function () {
         await server.runnerJobs.accept({ jobUUID: pendingUUID, runnerToken: badUUID, expectedStatus: HttpStatusCode.NOT_FOUND_404 })
+      })
+
+      it('Should fail to accept a job another runner already accepted', async function () {
+        const { job } = await server.runnerJobs.accept({ jobUUID: pendingUUID, runnerToken })
+        expect(job.uuid).to.equal(pendingUUID)
+
+        const body = await server.runnerJobs.accept({ jobUUID: pendingUUID, runnerToken: runnerToken2, expectedStatus: HttpStatusCode.CONFLICT_409 })
+        const error = body as unknown as PeerTubeProblemDocument
+
+        expect(error.code).to.equal(ServerErrorCode.RUNNER_JOB_NOT_IN_PENDING_STATE)
+
+        // Give the job back so the rest of the suite still finds a pending job
+        await server.runnerJobs.abort({ jobUUID: pendingUUID, jobToken: job.jobToken, runnerToken, reason: 'test cleanup' })
       })
     })
 
